@@ -1,3 +1,5 @@
-build/
 bin/
-*.class
+.settings/
+src/main/resources/db.properties
+*.env
+/build/
