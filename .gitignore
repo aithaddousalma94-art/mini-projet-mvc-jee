@@ -8,4 +8,6 @@ build/
 .classpath
 .project
 .DS_Store
+src/main/resources/db.properties
+*.env
 
