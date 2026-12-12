@@ -17,6 +17,7 @@ import service.StockService;
 
 @WebServlet("/mouvements")
 public class MouvementServlet extends HttpServlet {
+    private static final long serialVersionUID = 1L;
 
     private final StockService stockService = new StockService();
     private final MouvementDAO mouvementDAO = new MouvementDAO();
@@ -25,6 +26,9 @@ public class MouvementServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
+        request.setCharacterEncoding("UTF-8");
+        response.setCharacterEncoding("UTF-8");
+
         try {
             List<Mouvement> mouvements = mouvementDAO.findAll();
             List<Produit> produits = produitDAO.findAll();
@@ -34,7 +38,8 @@ public class MouvementServlet extends HttpServlet {
             request.setAttribute("produits", produits);
             request.setAttribute("alertes", alertes);
 
-            request.getRequestDispatcher("/mouvements.jsp").forward(request, response);
+            request.getRequestDispatcher("/WEB-INF/vues/mouvements/mouvements.jsp")
+                   .forward(request, response);
         } catch (SQLException e) {
             throw new ServletException("Erreur lors du chargement des mouvements.", e);
         }
@@ -44,23 +49,35 @@ public class MouvementServlet extends HttpServlet {
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
         request.setCharacterEncoding("UTF-8");
+        response.setCharacterEncoding("UTF-8");
 
         try {
-            int produitId = Integer.parseInt(request.getParameter("produitId"));
+            String produitIdParam = request.getParameter("produitId");
+            String quantiteParam = request.getParameter("quantite");
             String typeMouvement = request.getParameter("typeMouvement");
-            int quantite = Integer.parseInt(request.getParameter("quantite"));
             String motif = request.getParameter("motif");
+
+            if (produitIdParam == null || produitIdParam.isBlank()
+                    || quantiteParam == null || quantiteParam.isBlank()) {
+                throw new IllegalArgumentException("المرجو اختيار المنتج وإدخال الكمية.");
+            }
+
+            int produitId = Integer.parseInt(produitIdParam.trim());
+            int quantite = Integer.parseInt(quantiteParam.trim());
 
             Mouvement mouvement = new Mouvement();
             mouvement.setProduitId(produitId);
             mouvement.setTypeMouvement(typeMouvement);
             mouvement.setQuantite(quantite);
-            mouvement.setMotif(motif);
+            mouvement.setMotif(motif != null ? motif.trim() : "");
             mouvement.setDateMouvement(LocalDateTime.now());
 
             stockService.enregistrerMouvement(mouvement);
 
             response.sendRedirect(request.getContextPath() + "/mouvements?success=1");
+        } catch (NumberFormatException e) {
+            request.setAttribute("erreur", "الكمية أو معرف المنتج غير صحيح.");
+            doGet(request, response);
         } catch (IllegalArgumentException e) {
             request.setAttribute("erreur", e.getMessage());
             doGet(request, response);
@@ -69,4 +86,3 @@ public class MouvementServlet extends HttpServlet {
         }
     }
 }
-

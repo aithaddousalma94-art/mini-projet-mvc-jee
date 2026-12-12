@@ -1,4 +1,11 @@
-bin/
+target/
+build/
+*.class
+*.war
+*.ear
+.metadata/
 .settings/
-src/main/resources/db.properties
-*.env
+.classpath
+.project
+.DS_Store
+

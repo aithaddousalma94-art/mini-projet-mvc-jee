@@ -10,6 +10,7 @@ public class Produit {
     private int quantiteStock;
     private int seuilAlerte;
     private int categorieId;
+    private String categorieNom;
 
     public Produit() {
     }
@@ -57,6 +58,14 @@ public class Produit {
         this.prixUnitaire = prixUnitaire;
     }
 
+    public BigDecimal getPrix() {
+        return this.prixUnitaire;
+    }
+
+    public void setPrix(BigDecimal prix) {
+        this.prixUnitaire = prix;
+    }
+
     public int getQuantiteStock() {
         return quantiteStock;
     }
@@ -80,4 +89,15 @@ public class Produit {
     public void setCategorieId(int categorieId) {
         this.categorieId = categorieId;
     }
+
+    public String getCategorieNom() {
+        return categorieNom;
+    }
+
+    public void setCategorieNom(String categorieNom) {
+        this.categorieNom = categorieNom;
+    }
 }
+
+
+
